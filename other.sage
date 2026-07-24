@@ -1,35 +1,38 @@
 
-from random import randint
 from itertools import combinations
-
-def matr(r, n):
-    return Matrix(GF(2), [
-        [
-            randint(0, 1) for _ in range(n)
-        ] for i in range(r)
-    ])
+from time import time
 
 def main():
-    r, n, t = 5, 10, 3
+    r, n, t = 25, 50, 9
 
-    H = matr(r, n)
-    S = vector(GF(2), [
-        randint(0, 1) for _ in range(r)
-    ])
+    H = random_matrix(GF(2), r, n)
+    S = random_vector(GF(2), r)
 
+    iter, corr = 1, 0
+    tm = time()
     for cols in combinations(H.columns(),r=int(r)):
         M = Matrix(GF(2), cols).transpose()
-        if M.rank() != r or M.det() == 0:
+        if M.rank() != r:
             continue
+
+        hist = [
+            H.columns().index(M.column(i))
+            for i in range(r)
+        ]
 
         synd = (M.inverse() * S)
         if synd.hamming_weight() == t:
-            e = vector(GF(2), [
-                (H.column(i) in cols)
-                for i in range(n)
-            ])
+            corr += 1
+            e = vector(GF(2), n)
+            for i in synd.support():
+                e[hist[i]] = 1
 
-            print(e)
-            print(e * H.transpose() == S)
+        print(
+            f"\riteration {iter}",
+            f"-- correct {corr}",
+            f"-- speed {round(iter/(time()-tm), 3)} iter/s",
+            end='',
+            flush=True)
+        iter += 1
 
 main()

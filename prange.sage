@@ -20,8 +20,7 @@ def main():
     iter = 0
     e = zero_vector(GF(2), n)
     for cols in combinations(H.columns(),r=int(r)):
-        iter += 1
-        print(f"\riter {iter}", end='', flush=True)
+        print(f"\riter {(iter := iter + 1)}", end='', flush=True)
 
         M = Matrix(GF(2), cols).transpose()
         if M.rank() != r:

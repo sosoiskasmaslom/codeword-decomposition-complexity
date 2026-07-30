@@ -6,10 +6,10 @@ from random import sample
 
 def shtern(Ht, S, t, p, l):
     n, r = Ht.nrows(), Ht.ncols()
-    k = n - r                      # число "свободных" (не опорных) позиций
+    k = n - r
     px, py = ceil(p / 2), floor(p / 2)
-    k1 = ceil(k / 2)               # размер первой половины свободных позиций
-    k2 = k - k1                    # размер второй половины
+    k1 = ceil(k / 2)
+    k2 = k - k1
 
     Sl_full = None  # для читаемости, ниже переопределяется на каждой итерации
 
@@ -19,18 +19,16 @@ def shtern(Ht, S, t, p, l):
             continue
 
         Minv = M.inverse()
-        synd = S * Minv                       # синдром в новой системе координат
-        A_full = Ht * Minv                     # n x r
+        synd = S * Minv
+        A_full = Ht * Minv
         free_positions = [i for i in range(n) if i not in index]
-        A = A_full.delete_rows(index)          # k x r, строки соответствуют free_positions
+        A = A_full.delete_rows(index)
 
-        # l координат синдрома, по которым ищем совпадение (meet-in-the-middle)
         Sl = vector(GF(2), [synd[i] for i in range(l)])
 
         X = A[:k1, :l]   # k1 x l
         Y = A[k1:, :l]   # k2 x l
 
-        # Таблица L: ключ = v*X (immutable-вектор), значение = список векторов v (позиций)
         L = dict()
         for positions in combinations(range(k1), px):
             v = zero_vector(GF(2), k1)
@@ -74,7 +72,6 @@ def shtern(Ht, S, t, p, l):
         if not found:
             continue
 
-        # Собираем полный вектор ошибки длины n в исходном порядке координат
         e_result = zero_vector(GF(2), n)
         for j, pos in enumerate(index):
             e_result[pos] = e_pivot[j]
@@ -83,7 +80,7 @@ def shtern(Ht, S, t, p, l):
 
         return e_result
 
-    return None  # не нашли подходящий information set (не должно происходить на разумных параметрах)
+    return None
 
 
 def main():
